@@ -1,103 +1,76 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+
+const cases = [
+  {
+    title: "Unexpected password reset",
+    message: "IT Support: Your mailbox will close in 15 minutes. Reply with your one-time code to keep it active.",
+    actions: ["Reply with the code", "Report it and check with IT independently", "Forward it to colleagues"],
+    answer: 1,
+    reason: "The sender asks for a one-time code and uses a deadline to rush you. Contact IT through a known channel."
+  },
+  {
+    title: "A new payment account",
+    message: "Vendor: Our bank details changed today. Please use the attached account for the invoice due this afternoon.",
+    actions: ["Call the vendor using a number already on file", "Pay the new account", "Ask the same sender to confirm"],
+    answer: 0,
+    reason: "A familiar sender name can hide a compromised mailbox. Verify payment changes through an independent contact."
+  },
+  {
+    title: "Sign-in while you sleep",
+    message: "Your phone shows a sign-in approval request. You have not tried to sign in.",
+    actions: ["Approve to stop the alerts", "Ignore all future prompts", "Deny it and review account activity"],
+    answer: 2,
+    reason: "Only approve requests you initiated. Open the service directly to review sessions and report unexpected activity."
+  }
+];
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [answers, setAnswers] = useState<number[]>([]);
+  const [index, setIndex] = useState(0);
+  const current = cases[index];
+  const score = answers.filter((answer, i) => answer === cases[i].answer).length;
+  const answered = answers.length > index;
+  const button = "rounded-xl border border-slate-600 p-4 text-left enabled:hover:border-teal-300 focus-visible:outline-2 focus-visible:outline-teal-300";
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+  return (
+    <main className="min-h-screen bg-slate-950 px-5 py-16 text-slate-100">
+      <div className="mx-auto max-w-xl">
+        <p className="mb-10 font-mono tracking-widest text-teal-300">CYBERSHIELD / LITE</p>
+        {current ? (
+          <section aria-label="Security practice">
+            <p className="text-slate-300">Scenario {index + 1} of {cases.length}</p>
+            <h1 className="my-4 text-3xl font-bold">{current.title}</h1>
+            <blockquote className="rounded-xl bg-slate-800 p-6 leading-7">{current.message}</blockquote>
+            <h2 className="my-5 font-semibold">What would you do?</h2>
+            <div className="grid gap-3">
+              {current.actions.map((action, i) => (
+                <button key={action} className={button} disabled={answered}
+                  aria-pressed={answers[index] === i} onClick={() => setAnswers([...answers, i])}>
+                  {answers[index] === i && "Your choice · "}{action}
+                </button>
+              ))}
+            </div>
+            <div aria-live="polite">
+              {answered && (
+                <div className="mt-6 space-y-3">
+                  <p className="font-semibold text-teal-300">{answers[index] === current.answer ? "Correct" : "Safer choice — " + current.actions[current.answer]}</p>
+                  <p>{current.reason}</p>
+                  <button className={button} onClick={() => setIndex(index + 1)}>
+                    {index + 1 === cases.length ? "View score" : "Next scenario"}
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+        ) : (
+          <section aria-live="polite">
+            <h1 className="mb-6 text-3xl font-bold">You scored {score} out of {cases.length}</h1>
+            <button className={button} onClick={() => { setAnswers([]); setIndex(0); }}>Practice again</button>
+          </section>
+        )}
+      </div>
+    </main>
   );
 }
